@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Deploy and look after a single-host MISP server, using the official MISP containers.
 # Usage: deploy/misp.sh up | status | backup | restore <file> | destroy --yes
+# shellcheck disable=SC2016  # the quoted variables expand inside the container
 set -euo pipefail
 umask 077
 
@@ -64,13 +65,13 @@ EOF
 
 wait_ready() {
   local key; key=$(sed -n 's/^MISP_KEY=//p' "$RUN/client.env")
-  for _ in $(seq 1 120); do
+  for _ in $(seq 1 300); do
     # The key goes in through stdin so it never shows in the process list.
     if printf 'header = "Authorization: %s"\n' "$key" | curl -sf -K - --cacert "$RUN/ca.pem" \
         -H 'Accept: application/json' "https://localhost:$PORT/servers/getVersion" >/dev/null; then
       echo "MISP is ready at https://localhost:$PORT"; return
     fi
-    sleep 5
+    sleep 2
   done
   echo "MISP did not become ready in 10 minutes" >&2; compose ps >&2; return 1
 }
