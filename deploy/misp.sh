@@ -86,6 +86,7 @@ case "${1:-}" in
     # .env and configs hold the keys that decrypt the database, so they belong together.
     as_root tar -czf "/backups/$name.tar.gz" -C /stack db.sql .env configs files gnupg
     as_root chown "$(id -u):$(id -g)" "/backups/$name.tar.gz"
+    chmod 600 "$BACKUPS/$name.tar.gz"
     rm "$STACK/db.sql"
     (cd "$BACKUPS" && openssl dgst -sha256 -r "$name.tar.gz" > "$name.tar.gz.sha256")
     echo "$BACKUPS/$name.tar.gz" ;;
