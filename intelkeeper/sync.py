@@ -33,8 +33,11 @@ def make_plan(feed, indicators, existing):
         have = existing.get(key)
         if have is None:
             plan.add.append((key, i))
-        elif have["to_ids"] != i.detect or have["comment"] != i.comment:
+        elif have["comment"].startswith(RETIRED):
             plan.update.append((key, {"to_ids": i.detect, "comment": i.comment}))
+        elif have["comment"] != i.comment:
+            # The detection flag is left alone: an analyst may have switched off a false positive.
+            plan.update.append((key, {"to_ids": have["to_ids"], "comment": i.comment}))
     active = {k for k, v in existing.items() if not v["comment"].startswith(RETIRED)}
     gone = active - wanted.keys()
     if len(active) > SMALL and len(gone) > len(active) * (1 - MIN_KEEP):

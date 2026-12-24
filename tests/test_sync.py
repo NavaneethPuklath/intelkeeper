@@ -41,6 +41,11 @@ class Plan(unittest.TestCase):
         plan = make_plan("f", urls(1), held(urls(1), comment="old"))
         self.assertEqual(plan.update[0][1]["comment"], "Phishing page")
 
+    def test_analyst_decision_survives(self):
+        self.assertEqual(make_plan("f", urls(1), held(urls(1), to_ids=False)).update, [])
+        plan = make_plan("f", urls(1), held(urls(1), to_ids=False, comment="old"))
+        self.assertFalse(plan.update[0][1]["to_ids"])
+
     def test_ids_are_stable_and_separate_per_feed(self):
         i = urls(1)[0]
         self.assertEqual(event_uuid("f"), event_uuid("f"))
