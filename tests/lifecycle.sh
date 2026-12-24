@@ -26,7 +26,7 @@ open("run/proxy.log", "w").write("\n".join(normal))
 PY
 if ik hunt run/before.json run/proxy.log > run/hits.jsonl; then echo "planted hits were missed"; exit 1; fi
 python -c 'import json; h=[json.loads(l) for l in open("run/hits.jsonl")]; assert [x["line"] for x in h if x["level"]=="alert"]==[101,501], h; assert len(h)==2, h; print("2 of 2 planted hits found, 0 false alerts in 998 normal lines")'
-step "Back up"; file=$(deploy/misp.sh backup | tail -1); ls -l "$file" | tee run/mode.txt; grep -q "^-rw-------" run/mode.txt
+step "Back up"; file=$(deploy/misp.sh backup | tail -1); stat -c "%a %s bytes" "$file"; [ "$(stat -c %a "$file")" = 600 ]
 step "Health must pass"; ik health
 step "Destroy the server and its database"; deploy/misp.sh destroy --yes
 if ik health; then echo "health should fail with no server"; exit 1; fi
